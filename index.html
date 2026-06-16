@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Who Wants to Be a Millionaire? | 3 Players</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f2a, #020617);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', 'Segoe UI', 'Inter', system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle at 70% 20%, rgba(0, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0) 60%),
+                        radial-gradient(circle at 10% 85%, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 80vmax;
+            height: 80vmax;
+            top: 10%;
+            left: -20%;
+            background: repeating-radial-gradient(circle at 30% 40%, rgba(0, 180, 255, 0.03) 0px, rgba(0, 180, 255, 0.03) 2px, transparent 2px, transparent 8px);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* AÇILIŞ EKRANI */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, #0a0f2a, #010314);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FFD700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .logo p {
+            font-size: 1.2rem;
+            color: #ffdd88;
+            letter-spacing: 6px;
+            margin-top: 0.5rem;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1a1a2e;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+
+        /* OYUN EKRANI */
+        .game-screen {
+            display: none;
+            width: 100%;
+        }
+
+        /* ÜST BAR: Timer + Player Info + Prize */
+        .top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            max-width: 880px;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .timer-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.5rem 1.8rem;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: monospace;
+            letter-spacing: 3px;
+            color: #ffdd88;
+            text-shadow: 0 0 8px #ffaa33;
+            box-shadow: 0 0 12px rgba(0,0,0,0.5);
+        }
+        .timer-card span {
+            font-size: 1rem;
+            font-weight: 400;
+            margin-right: 8px;
+            color: #ffcc77;
+        }
+        
+        .player-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.5rem 1.8rem;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffdd88;
+            text-shadow: 0 0 5px #ffaa33;
+        }
+        .player-card .active-player {
+            color: #00ff88;
+        }
+        
+        .prize-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.5rem 1.8rem;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffdd88;
+            text-shadow: 0 0 5px #ffaa33;
+            font-family: monospace;
+        }
+        .prize-card span:first-child {
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+        .question-wrapper {
+            width: 100%;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .question-card {
+            width: 100%;
+            max-width: 880px;
+            background: transparent;
+        }
+
+        .question-inner {
+            background: #03081a;
+            padding: 2rem 2.2rem;
+            text-align: center;
+            clip-path: polygon(8% 0%, 92% 0%, 100% 30%, 100% 70%, 92% 100%, 8% 100%, 0% 70%, 0% 30%);
+            background: linear-gradient(145deg, #050d1f 0%, #010314 100%);
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 255, 255, 0.05), 0 0 12px rgba(255, 200, 0, 0.3);
+        }
+
+        .question-text {
+            font-size: 1.65rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #ffffff;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            word-break: break-word;
+        }
+
+        .question-glow {
+            height: 3px;
+            width: 80px;
+            background: linear-gradient(90deg, gold, #ffa500, gold);
+            margin: 1rem auto 0;
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .answer-item {
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            background: linear-gradient(135deg, #0c1330, #050b1c);
+            border: 1.5px solid rgba(255, 215, 0, 0.6);
+            box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            clip-path: polygon(5% 0%, 95% 0%, 100% 28%, 100% 72%, 95% 100%, 5% 100%, 0% 72%, 0% 28%);
+        }
+
+        .answer-content {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            padding: 1rem 1.3rem;
+        }
+
+        .diamond-symbol {
+            width: 28px;
+            height: 28px;
+            background: #f5b81b;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            display: inline-block;
+            box-shadow: 0 0 6px #ffd966;
+            flex-shrink: 0;
+        }
+
+        .answer-prefix {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #FFD966;
+            letter-spacing: 1px;
+            text-shadow: 0 0 4px rgba(255, 200, 0, 0.6);
+            line-height: 1;
+        }
+
+        .answer-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #f0f3fa;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .answer-item:hover:not(.disabled-answer) {
+            transform: translateY(-4px) scale(1.01);
+            border-color: #ff8c42;
+            box-shadow: 0 12px 25px -8px rgba(255, 140, 66, 0.5), 0 0 10px rgba(255, 140, 0, 0.4);
+            background: linear-gradient(135deg, #1e2a4a, #0e172f);
+        }
+
+        .answer-item.selected-choice {
+            background: linear-gradient(135deg, #1a237e, #0d1757) !important;
+            border-color: #5c6bc0 !important;
+            box-shadow: 0 0 0 2px #3f51b5, 0 0 15px #3f51b5 !important;
+        }
+
+        .answer-item.correct-highlight {
+            background: #0b5e2e !important;
+            border-color: #00ff88 !important;
+            box-shadow: 0 0 15px #00ff88 !important;
+        }
+        .answer-item.correct-highlight .diamond-symbol,
+        .answer-item.correct-highlight .answer-prefix {
+            color: #ffffff;
+            text-shadow: 0 0 5px #00ffaa;
+        }
+
+        .answer-item.wrong-selected {
+            background: #b87c00 !important;
+            border-color: #ffcc44 !important;
+            box-shadow: 0 0 15px #ffaa33 !important;
+        }
+
+        .answer-item.disabled-answer {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .next-btn {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(255, 200, 100, 0.8);
+            padding: 0.8rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #ffeaac;
+            font-size: 1rem;
+            transition: 0.2s;
+            cursor: pointer;
+            font-family: inherit;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        .next-btn:hover {
+            background: rgba(255, 180, 60, 0.25);
+            border-color: #ffaa33;
+            color: #fff0c0;
+            transform: scale(0.98);
+        }
+
+        /* Player Status */
+        .players-status {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .player-badge {
+            background: rgba(0,0,0,0.5);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255,215,0,0.3);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        .player-badge.active {
+            border-color: #00ff88;
+            color: #00ff88;
+            box-shadow: 0 0 10px rgba(0,255,136,0.3);
+        }
+        .player-badge.eliminated {
+            border-color: #ff4444;
+            color: #ff4444;
+            text-decoration: line-through;
+        }
+        .player-badge .score {
+            color: #ffd700;
+            margin-left: 5px;
+        }
+
+        .final-result {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000000dd;
+            backdrop-filter: blur(20px);
+            border: 3px solid gold;
+            border-radius: 40px;
+            padding: 2rem 3rem;
+            text-align: center;
+            z-index: 200;
+            color: gold;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 0 100px gold;
+            animation: pulse 0.5s ease;
+            max-width: 90%;
+        }
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 780px) {
+            .answers-grid { gap: 1rem; }
+            .question-text { font-size: 1.2rem; }
+            .answer-prefix { font-size: 1.3rem; }
+            .answer-text { font-size: 0.9rem; }
+            .answer-content { padding: 0.7rem 1rem; gap: 0.6rem; }
+            .diamond-symbol { width: 22px; height: 22px; }
+            .question-inner { padding: 1.2rem 1.5rem; }
+            .timer-card, .prize-card, .player-card { font-size: 0.9rem; padding: 0.3rem 0.8rem; }
+            .logo h1 { font-size: 2.5rem; }
+            .start-btn { font-size: 1.3rem; padding: 0.7rem 2rem; }
+            .top-bar { gap: 0.5rem; }
+            .players-status { gap: 0.5rem; }
+            .player-badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- AÇILIŞ EKRANI -->
+<div class="start-screen" id="startScreen">
+    <div class="logo">
+        <h1>WHO WANTS TO BE<br>A MILLIONAIRE?</h1>
+        <p>⭐ 3 PLAYERS CHALLENGE ⭐</p>
+    </div>
+    <button class="start-btn" id="startBtn">🎮 START GAME 🎮</button>
+</div>
+
+<!-- OYUN EKRANI -->
+<div class="game-screen" id="gameScreen">
+    <div class="game-container">
+        <div class="top-bar">
+            <div class="timer-card">
+                <span>⏱️</span> <span id="timerDisplay">30</span><span> s</span>
+            </div>
+            <div class="player-card">
+                <span>👤</span> <span id="currentPlayerDisplay" class="active-player">Player 1</span>
+            </div>
+            <div class="prize-card">
+                <span>💰</span> <span id="currentPrizeTL">0</span> <span>TL</span>
+            </div>
+        </div>
+
+        <div class="question-wrapper">
+            <div class="question-card">
+                <div class="question-inner">
+                    <div class="question-text" id="questionText">Loading...</div>
+                    <div class="question-glow"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="answers-grid" id="answersGrid"></div>
+
+        <div class="game-footer">
+            <button class="next-btn" id="nextBtn">➡ NEXT QUESTION</button>
+        </div>
+        
+        <!-- Oyuncu durumları -->
+        <div class="players-status" id="playersStatus"></div>
+    </div>
+</div>
+
+<script>
+    // ======================= SORULAR (3 Grup, 5'er soru) =======================
+    const ALL_QUESTIONS = [
+        // GRUP 1 - Player 1
+        [
+            { text: "What is 2+2?", choices: ["5", "2", "6", "4"], correctIndex: 3 },
+            { text: "What is the capital city of Germany?", choices: ["Hamburg", "Berlin", "Kassel", "Baku"], correctIndex: 1 },
+            { text: "What is the favorite food of Kocaeli?", choices: ["Hamburger", "Pişmaniye", "Pizza", "Kefe"], correctIndex: 1 },
+            { text: "What is the meaning of \"amazing\" in Turkish?", choices: ["İnanılmaz", "Güzel", "Heyecanlı", "Mistik Güçler"], correctIndex: 0 },
+            { text: "Where do bananas grow in Turkey?", choices: ["Suriye", "Kars", "Antalya", "Samsunlar"], correctIndex: 2 }
+        ],
+        // GRUP 2 - Player 2
+        [
+            { text: "What is the capital city of France?", choices: ["Berlin", "Kiev", "Bakü", "Paris"], correctIndex: 3 },
+            { text: "How many legs does an octopus have?", choices: ["8", "9", "4", "5"], correctIndex: 0 },
+            { text: "What is the world's smallest country?", choices: ["Suriname", "Vatican", "Monaco", "Los Santos"], correctIndex: 1 },
+            { text: "What is the name of the two-player game played with cars?", choices: ["Carlig", "Roketlig", "Roket Football", "Car Footbal"], correctIndex: 1 },
+            { text: "Where was last the Teknofest?", choices: ["Sivas", "Antalya", "Istanbul", "Amerika"], correctIndex: 2 }
+        ],
+        // GRUP 3 - Player 3
+        [
+            { text: "Can dogs fly?", choices: ["Yes", "No", "Both of them", "Not every time"], correctIndex: 1 },
+            { text: "Who is the president of the USA?", choices: ["Biden", "Ahmethan Cetin", "Elon Musk", "Donald Trump"], correctIndex: 3 },
+            { text: "What is the name of the famous food item at McDonald's?", choices: ["Burger King", "KFC", "Big Mac", "Burger Evim Fries"], correctIndex: 2 },
+            { text: "How do you say the proverb \"Küplere Binmek\" in English?", choices: ["Get surprise", "Get angry", "Get sad", "Get happy"], correctIndex: 1 },
+            { text: "Which Turkish football team finished as runner-up (2nd place) in the 2025-2026 season?", choices: ["Galasaray", "Beşiktaş", "Fenerbahçe", "İstanbul Spor"], correctIndex: 2 }
+        ]
+    ];
+
+    // ======================= ÖDÜL SKALASI =======================
+    const PRIZE_TL = [1000, 5000, 10000, 50000, 100000]; // 5 soru için
+
+    // ======================= OYUNCU YAPISI =======================
+    const PLAYERS = [
+        { name: "Player 1", group: 0, score: 0, eliminated: false, currentQuestion: 0 },
+        { name: "Player 2", group: 1, score: 0, eliminated: false, currentQuestion: 0 },
+        { name: "Player 3", group: 2, score: 0, eliminated: false, currentQuestion: 0 }
+    ];
+
+    let currentPlayerIndex = 0;
+    let currentPlayer = PLAYERS[0];
+    let activePlayerIndex = 0;
+    let gameActive = false;
+    let resultDisplayed = false;
+    let selectedIdx = null;
+    let lockInterface = false;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let totalCorrectCount = 0;
+    let totalWonTL = 0;
+    let gameCompleted = false;
+
+    // DOM References
+    const questionEl = document.getElementById("questionText");
+    const answersGrid = document.getElementById("answersGrid");
+    const nextBtn = document.getElementById("nextBtn");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const startBtn = document.getElementById("startBtn");
+    const currentPlayerDisplay = document.getElementById("currentPlayerDisplay");
+    const currentPrizeTL = document.getElementById("currentPrizeTL");
+    const playersStatus = document.getElementById("playersStatus");
+
+    // ======================= SES =======================
+    const soundAnswerWait = new Audio("sounds/answer wait.mp3");
+    const soundCorrect = new Audio("sounds/correct.mp3");
+    const soundFriendsCall = new Audio("sounds/friends call.mp3");
+    const soundMainTheme = new Audio("sounds/main theme.mp3");
+    const soundNewQuestion = new Audio("sounds/new-question.mp3");
+    const soundWrong = new Audio("sounds/wrong.mp3");
+
+    const allSounds = [soundAnswerWait, soundCorrect, soundFriendsCall, soundMainTheme, soundNewQuestion, soundWrong];
+    allSounds.forEach(s => {
+        s.preload = "auto";
+        s.onerror = () => console.warn("Ses dosyası bulunamadı:", s.src);
+    });
+
+    function playSound(sound, delay = 0) {
+        if (delay > 0) {
+            setTimeout(() => {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Ses çalınamadı:", e));
+            }, delay);
+        } else {
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log("Ses çalınamadı:", e));
+        }
+    }
+
+    function stopSound(sound) {
+        sound.pause();
+        sound.currentTime = 0;
+    }
+
+    function stopAllSounds() {
+        allSounds.forEach(s => stopSound(s));
+    }
+
+    // ======================= OYUN FONKSİYONLARI =======================
+    function getQuestionsForPlayer(playerIdx) {
+        return ALL_QUESTIONS[playerIdx];
+    }
+
+    function getCurrentQuestionData() {
+        const questions = getQuestionsForPlayer(currentPlayer.group);
+        if (currentPlayer.currentQuestion >= questions.length) {
+            return null;
+        }
+        return questions[currentPlayer.currentQuestion];
+    }
+
+    function updatePlayerStatus() {
+        playersStatus.innerHTML = "";
+        PLAYERS.forEach((p, idx) => {
+            const badge = document.createElement("span");
+            badge.className = "player-badge";
+            if (idx === activePlayerIndex && !p.eliminated) {
+                badge.classList.add("active");
+            }
+            if (p.eliminated) {
+                badge.classList.add("eliminated");
+            }
+            badge.innerHTML = `${p.name} <span class="score">${p.score.toLocaleString('tr-TR')} TL</span>`;
+            if (p.eliminated) badge.innerHTML += ` ❌`;
+            playersStatus.appendChild(badge);
+        });
+    }
+
+    function updateDisplay() {
+        currentPlayerDisplay.innerText = currentPlayer.eliminated ? `${currentPlayer.name} (ELIMINATED)` : currentPlayer.name;
+        currentPrizeTL.innerText = totalWonTL.toLocaleString('tr-TR');
+        updatePlayerStatus();
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        if (!gameActive) return;
+        timeLeft = 30;
+        timerDisplay.innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            if (!gameActive) return;
+            if (timeLeft <= 1) {
+                stopTimer();
+                if (!resultDisplayed && gameActive) {
+                    gameActive = false;
+                    timerDisplay.innerText = "0";
+                    showToast("⏰ TIME'S UP!");
+                    document.querySelectorAll(".answer-item").forEach(el => {
+                        el.style.pointerEvents = "none";
+                        el.classList.add("disabled-answer");
+                    });
+                    // Süre dolunca oyuncu elenir ve sıradaki geçer
+                    setTimeout(() => {
+                        moveToNextPlayer();
+                    }, 1500);
+                }
+            } else {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft;
+                timerDisplay.style.color = timeLeft <= 5 ? "#ff7777" : "#ffdd88";
+            }
+        }, 1000);
+    }
+
+    function resetTimerState() {
+        stopTimer();
+        timeLeft = 30;
+        timerDisplay.innerText = "30";
+        timerDisplay.style.color = "#ffdd88";
+        if (gameActive) startTimer();
+    }
+
+    function showToast(msg, duration = 2000) {
+        let old = document.querySelector(".toast-msg");
+        if (old) old.remove();
+        let toast = document.createElement("div");
+        toast.className = "toast-msg";
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), duration);
+    }
+
+    function revealAnswer(selected, isCorrect, correctIdx, selectedElement) {
+        const answerDivs = document.querySelectorAll(".answer-item");
+        answerDivs.forEach(div => {
+            div.classList.remove("correct-highlight", "wrong-selected", "selected-choice");
+        });
+        
+        if (isCorrect) {
+            selectedElement.classList.add("correct-highlight");
+            stopSound(soundAnswerWait);
+            playSound(soundCorrect);
+            totalCorrectCount++;
+            // Ödülü güncelle
+            const prizeAmount = PRIZE_TL[currentPlayer.currentQuestion];
+            currentPlayer.score += prizeAmount;
+            totalWonTL = currentPlayer.score;
+            showToast(`✅ CORRECT! +${prizeAmount.toLocaleString('tr-TR')} TL`, 1800);
+        } else {
+            selectedElement.classList.add("wrong-selected");
+            answerDivs.forEach((div, idx) => {
+                if (idx === correctIdx) div.classList.add("correct-highlight");
+            });
+            stopSound(soundAnswerWait);
+            playSound(soundWrong);
+            const letters = ["A","B","C","D"];
+            showToast(`❌ WRONG! Correct: ${letters[correctIdx]}`, 2500);
+            // Yanlış cevap - oyuncu elenir
+            currentPlayer.eliminated = true;
+            setTimeout(() => {
+                moveToNextPlayer();
+            }, 2000);
+            updateDisplay();
+            return;
+        }
+        
+        resultDisplayed = true;
+        gameActive = false;
+        stopTimer();
+        
+        answerDivs.forEach(div => {
+            div.style.pointerEvents = "none";
+            div.classList.add("disabled-answer");
+        });
+        
+        updateDisplay();
+        
+        // new-question sesi
+        setTimeout(() => {
+            if (!gameActive) {
+                playSound(soundNewQuestion);
+            }
+        }, 1000);
+        
+        nextBtn.disabled = false;
+    }
+
+    function onAnswerClick(clickedIdx, clickedElement) {
+        if (!gameActive || resultDisplayed || selectedIdx !== null) {
+            showToast("Answer already given or game inactive.");
+            return;
+        }
+        
+        selectedIdx = clickedIdx;
+        const allAnswers = document.querySelectorAll(".answer-item");
+        allAnswers.forEach(el => el.classList.remove("selected-choice"));
+        clickedElement.classList.add("selected-choice");
+        
+        playSound(soundAnswerWait);
+        playSound(soundFriendsCall, 300);
+        
+        showToast("Checking your answer...", 800);
+        
+        setTimeout(() => {
+            if (!resultDisplayed && gameActive) {
+                const q = getCurrentQuestionData();
+                if (q) {
+                    const isCorrect = (selectedIdx === q.correctIndex);
+                    revealAnswer(selectedIdx, isCorrect, q.correctIndex, clickedElement);
+                }
+            }
+        }, 1500);
+    }
+
+    function moveToNextPlayer() {
+        stopAllSounds();
+        stopTimer();
+        
+        // Mevcut oyuncuyu bir sonraki aktif oyuncuya geçir
+        let nextPlayerIdx = activePlayerIndex;
+        let attempts = 0;
+        do {
+            nextPlayerIdx = (nextPlayerIdx + 1) % PLAYERS.length;
+            attempts++;
+        } while (PLAYERS[nextPlayerIdx].eliminated && attempts < PLAYERS.length);
+        
+        // Eğer tüm oyuncular elendiyse oyun biter
+        if (attempts >= PLAYERS.length || PLAYERS.every(p => p.eliminated)) {
+            gameCompleted = true;
+            showFinalResult();
+            return;
+        }
+        
+        // Yeni oyuncuya geç
+        activePlayerIndex = nextPlayerIdx;
+        currentPlayer = PLAYERS[activePlayerIndex];
+        
+        // Eğer oyuncunun sorusu kaldıysa devam et, yoksa bir sonraki oyuncuya geç
+        const questions = getQuestionsForPlayer(currentPlayer.group);
+        if (currentPlayer.currentQuestion >= questions.length) {
+            // Bu oyuncu tüm soruları bitirmiş, otomatik elenir (başarılı)
+            currentPlayer.eliminated = true;
+            showToast(`🎉 ${currentPlayer.name} completed all questions!`, 2000);
+            moveToNextPlayer();
+            return;
+        }
+        
+        // Yeni oyuncu için soruyu yükle
+        loadQuestionForCurrentPlayer();
+    }
+
+    function loadQuestionForCurrentPlayer() {
+        const q = getCurrentQuestionData();
+        if (!q) {
+            // Soru yoksa oyuncuyu elendi say
+            currentPlayer.eliminated = true;
+            moveToNextPlayer();
+            return;
+        }
+        
+        gameActive = true;
+        resultDisplayed = false;
+        selectedIdx = null;
+        lockInterface = false;
+        nextBtn.disabled = true;
+        
+        questionEl.innerText = q.text;
+        answersGrid.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+        
+        q.choices.forEach((choice, idx) => {
+            const div = document.createElement("div");
+            div.className = "answer-item";
+            div.setAttribute("data-idx", idx);
+            div.innerHTML = `
+                <div class="answer-content">
+                    <div class="diamond-symbol"></div>
+                    <div class="answer-prefix">${letters[idx]}:</div>
+                    <div class="answer-text">${escapeHtml(choice)}</div>
+                </div>
+            `;
+            div.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (gameActive && !resultDisplayed && selectedIdx === null) {
+                    onAnswerClick(idx, div);
+                } else {
+                    showToast("Wait for the result or next question.");
+                }
+            });
+            answersGrid.appendChild(div);
+        });
+        
+        document.querySelectorAll(".answer-item").forEach(el => {
+            el.style.pointerEvents = "auto";
+            el.classList.remove("disabled-answer", "correct-highlight", "wrong-selected", "selected-choice");
+            el.style.borderColor = "rgba(255, 215, 0, 0.6)";
+            el.style.boxShadow = "";
+        });
+        
+        resetTimerState();
+        updateDisplay();
+        stopSound(soundAnswerWait);
+        playSound(soundNewQuestion);
+    }
+
+    function renderQuestion() {
+        loadQuestionForCurrentPlayer();
+    }
+
+    function nextQuestion() {
+        if (!resultDisplayed && gameActive) {
+            showToast("Please select an answer or wait for result.");
+            return;
+        }
+        
+        stopSound(soundAnswerWait);
+        stopSound(soundCorrect);
+        stopSound(soundWrong);
+        
+        // Oyuncunun sorusunu ilerlet
+        currentPlayer.currentQuestion++;
+        
+        // Bir sonraki soruya geç veya oyuncuyu kontrol et
+        const questions = getQuestionsForPlayer(currentPlayer.group);
+        if (currentPlayer.currentQuestion >= questions.length) {
+            // Tüm sorular bitti - oyuncu başarılı
+            showToast(`🎉 ${currentPlayer.name} completed all questions!`, 2000);
+            currentPlayer.eliminated = true;
+            moveToNextPlayer();
+        } else {
+            // Yeni soruyu yükle
+            loadQuestionForCurrentPlayer();
+        }
+    }
+
+    function showFinalResult() {
+        const winner = PLAYERS.reduce((best, p) => {
+            if (p.eliminated && p.score === 0) return best;
+            if (!best || p.score > best.score) return p;
+            return best;
+        }, null);
+        
+        const msg = document.createElement("div");
+        msg.className = "final-result";
+        if (winner) {
+            msg.innerHTML = `
+                🏆 GAME OVER 🏆<br><br>
+                ${winner.name} WINS!<br>
+                Total: ${winner.score.toLocaleString('tr-TR')} TL<br><br>
+                🎉 CONGRATULATIONS! 🎉
+            `;
+        } else {
+            msg.innerHTML = `
+                🏆 GAME OVER 🏆<br><br>
+                No winner!<br>
+                All players eliminated.<br>
+                💪 Better luck next time!
+            `;
+        }
+        document.body.appendChild(msg);
+        setTimeout(() => {
+            msg.remove();
+            // Oyunu sıfırla
+            resetGame();
+        }, 6000);
+    }
+
+    function resetGame() {
+        PLAYERS.forEach(p => {
+            p.score = 0;
+            p.eliminated = false;
+            p.currentQuestion = 0;
+        });
+        activePlayerIndex = 0;
+        currentPlayer = PLAYERS[0];
+        totalCorrectCount = 0;
+        totalWonTL = 0;
+        gameCompleted = false;
+        gameActive = false;
+        resultDisplayed = false;
+        selectedIdx = null;
+        stopTimer();
+        updateDisplay();
+        renderQuestion();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ======================= OYUN BAŞLAT =======================
+    function startGame() {
+        stopSound(soundMainTheme);
+        stopAllSounds();
+        
+        startScreen.style.opacity = "0";
+        setTimeout(() => {
+            startScreen.style.display = "none";
+            gameScreen.style.display = "block";
+            // Oyunu sıfırla
+            PLAYERS.forEach(p => {
+                p.score = 0;
+                p.eliminated = false;
+                p.currentQuestion = 0;
+            });
+            activePlayerIndex = 0;
+            currentPlayer = PLAYERS[0];
+            totalCorrectCount = 0;
+            totalWonTL = 0;
+            gameCompleted = false;
+            updateDisplay();
+            renderQuestion();
+        }, 500);
+    }
+
+    function playMainThemeOnStart() {
+        soundMainTheme.loop = true;
+        soundMainTheme.play().catch(e => console.log("Main theme error:", e));
+    }
+
+    // Event Listeners
+    startBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", nextQuestion);
+
+    // Klavye Desteği
+    function handleKeyboard(e) {
+        if (!gameActive || resultDisplayed || selectedIdx !== null) return;
+        const key = e.key.toUpperCase();
+        const mapping = { "A":0, "B":1, "C":2, "D":3, "1":0, "2":1, "3":2, "4":3 };
+        if (mapping.hasOwnProperty(key)) {
+            e.preventDefault();
+            const idx = mapping[key];
+            const answerDivs = document.querySelectorAll(".answer-item");
+            if (answerDivs[idx] && gameActive && !resultDisplayed && selectedIdx === null) {
+                answerDivs[idx].click();
+            }
+        }
+    }
+
+    window.addEventListener("keydown", handleKeyboard);
+    playMainThemeOnStart();
+</script>
+</body>
+</html>
